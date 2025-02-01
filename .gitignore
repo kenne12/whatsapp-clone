@@ -1,0 +1,12 @@
+.idea
+/data
+resources.txt
+/**/node_modules
+/**/dist
+
+/whatsapp-clone-ui/node_modules
+/whatsapp-clone-ui/dist
+/whatsapp-clone-ui/.angular
+/whatsapp-clone-ui/.vscode
+
+/uploads
