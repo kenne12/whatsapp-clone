@@ -1,4 +1,4 @@
-import {Component, inject, input, Input, InputSignal, output, signal} from '@angular/core';
+import {Component, inject, input, InputSignal, output, signal} from '@angular/core';
 import {ChatResponse} from "../../services/models/chat-response";
 import {DatePipe} from "@angular/common";
 import {UserResponse} from "../../services/models/user-response";
@@ -21,6 +21,7 @@ export class ChatListComponent {
 
     public chats: InputSignal<ChatResponse[]> = input<ChatResponse[]>([]);
     public contacts = signal<UserResponse[]>([]);
+    public selectedChat = input<ChatResponse | undefined>();
 
     public searchNewContact = signal(false);
 
@@ -41,7 +42,7 @@ export class ChatListComponent {
         if (lastMessage && lastMessage.length <= 20) {
             return lastMessage;
         }
-        return lastMessage?.length &&  lastMessage?.substring(0, 17) + "..." || "";
+        return lastMessage?.length && lastMessage?.substring(0, 17) + "..." || "";
     }
 
     public onSelectContact(contact: UserResponse) {

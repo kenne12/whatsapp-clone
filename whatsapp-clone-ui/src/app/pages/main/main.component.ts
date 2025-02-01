@@ -1,14 +1,4 @@
-import {
-    AfterViewChecked,
-    Component,
-    ElementRef,
-    inject,
-    OnDestroy,
-    OnInit,
-    signal,
-    ViewChild,
-    viewChild
-} from '@angular/core';
+import {AfterViewChecked, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild} from '@angular/core';
 import {ChatListComponent} from "../../components/chat-list/chat-list.component";
 import {ChatService, MessageService} from "../../services/services";
 import {ChatResponse} from "../../services/models/chat-response";
@@ -16,7 +6,7 @@ import {KeycloakService} from "../../utils/keycloak/keycloak.service";
 import {MessageResponse} from "../../services/models/message-response";
 import {DatePipe} from "@angular/common";
 import {PickerComponent} from "@ctrl/ngx-emoji-mart";
-import {FormControl, FormsModule} from "@angular/forms";
+import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {EmojiData} from "@ctrl/ngx-emoji-mart/ngx-emoji";
 import {MessageRequest} from "../../services/models/message-request";
 
@@ -24,8 +14,9 @@ import SockJS from "sockjs-client";
 
 import * as Stomp from "stompjs";
 import {Notification} from "./notification";
+import {debounceTime, distinctUntilChanged, tap} from "rxjs";
 import {toSignal} from "@angular/core/rxjs-interop";
-import {debounceTime, distinctUntilChanged, of, tap} from "rxjs";
+import {environment} from "../../../environments/environment";
 
 @Component({
     selector: 'app-main',
@@ -33,7 +24,7 @@ import {debounceTime, distinctUntilChanged, of, tap} from "rxjs";
         ChatListComponent,
         DatePipe,
         PickerComponent,
-        FormsModule
+        ReactiveFormsModule,
     ],
     templateUrl: './main.component.html',
     styleUrl: './main.component.scss'
@@ -47,9 +38,8 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
     public chats = signal<ChatResponse[]>([]);
     public chatMessages = signal<MessageResponse[]>([]);
 
-    public selectedChat = signal<ChatResponse>({});
+    public selectedChat: ChatResponse | undefined;
     public showEmoji = signal<boolean>(false);
-    public messageContent = "";
 
     public messageFormControl = new FormControl<string>("");
 
@@ -58,31 +48,25 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
     private socketClient: any = null;
     private notificationSubscription: any = null;
 
-    // private scrollableDiv1 = viewChild<HTMLDivElement>("scrollableDiv");
+    // private scrollableDiv = viewChild<HTMLDivElement>("scrollableDiv");
 
     @ViewChild("scrollableDiv") scrollableDiv!: ElementRef<HTMLDivElement>;
 
-    public obs = of(this.messageContent)
-        .pipe(
-            debounceTime(300),
-            distinctUntilChanged(),
-            tap((value) => {
-                // send the message
-                console.log("message", value);
-            })
-        ).subscribe();
-
-    /*public sendMessageSignal = toSignal(
+    public notificationSignal = toSignal(
         this.messageFormControl.valueChanges.pipe(
             debounceTime(300),
             distinctUntilChanged(),
-            tap(() => {
-
-            })
+            tap(() => this.sendTypingNotification())
         )
-    );*/
+    )
 
     constructor() {
+
+    }
+
+    ngOnInit(): void {
+        this.initWebSocket();
+        this.getAllChats();
     }
 
     ngAfterViewChecked(): void {
@@ -97,32 +81,27 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
         }
     }
 
-    ngOnInit(): void {
-        this.initWebSocket();
-        this.getAllChats();
-    }
-
     private getAllChats() {
-        this.chatService.getChatsByReceiverId().subscribe(chats => {
-            this.chats.set(chats);
-        });
+        this.chatService.getChatsByReceiverId()
+            .subscribe(chats => this.chats.set(chats));
     }
 
-    logout() {
+    public logout() {
         this.keyCloakService.logout()
-            .then(() => console.log("logout"));
+            .then();
     }
 
-    userProfile() {
+    public userProfile() {
         this.keyCloakService.accountManagement()
-            .then(() => console.log("go to profile"));
+            .then();
     }
 
-    public chatSelected(chatResponse: ChatResponse) {
-        if (this.chatMessages().length === 0 || this.selectedChat().id !== chatResponse.id) {
-            this.selectedChat.set({...chatResponse, unreadCount: 0});
+    public onSelectChat(chatResponse: ChatResponse) {
+        if (this.chatMessages().length === 0 || this.selectedChat?.id !== chatResponse.id) {
+            this.selectedChat = chatResponse;
             this.getAllChatMessages(chatResponse.id as string);
             this.setMessagesToSeen();
+            this.selectedChat.unreadCount = 0;
         }
     }
 
@@ -133,7 +112,7 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     private setMessagesToSeen() {
         this.messageService.setMessagesToSeenByChat({
-            'chat-id': this.selectedChat().id as string,
+            'chat-id': this.selectedChat!.id as string,
         }).subscribe({
             next: () => {
             }
@@ -152,7 +131,7 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
                 if (reader.result) {
                     const mediaLines = reader.result.toString().split(",")[1];
                     this.messageService.uploadMediaMessage({
-                        "chat-id": this.selectedChat().id as string,
+                        "chat-id": this.selectedChat!.id as string,
                         body: {
                             "file": file,
                         }
@@ -162,7 +141,7 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
                                 content: "Attachment",
                                 state: 'SENT',
                                 type: 'IMAGE',
-                                chatId: this.selectedChat().id as string,
+                                chatId: this.selectedChat!.id as string,
                                 senderId: this.getSenderId(),
                                 receiverId: this.getReceiverId(),
                                 createdAt: new Date().toString(),
@@ -187,7 +166,7 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     public onSelectEmojis(selectedEmoji: any) {
         const emoji: EmojiData = selectedEmoji.emoji;
-        this.messageContent += emoji.native;
+        this.messageFormControl.setValue(this.messageFormControl.value! + emoji.native);
     }
 
     public onClick() {
@@ -195,13 +174,13 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
 
     public sendMessage() {
-        if (this.messageContent?.length) {
+        if (this.messageFormControl.value?.length) {
             const messageRequest: MessageRequest = {
                 senderId: this.getSenderId(),
                 receiverId: this.getReceiverId(),
-                content: this.messageContent,
-                type: 'TEXT',
-                chatId: this.selectedChat().id as string
+                content: this.messageFormControl.value,
+                type: "TEXT",
+                chatId: this.selectedChat!.id as string
             };
 
             this.messageService.saveMessage({
@@ -209,77 +188,76 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
             }).subscribe({
                 next: () => {
                     const messageResponse: MessageResponse = {
-                        content: this.messageContent,
-                        state: 'SENT',
-                        type: 'TEXT',
-                        chatId: this.selectedChat().id as string,
+                        content: this.messageFormControl.value!,
+                        state: "SENT",
+                        type: "TEXT",
+                        chatId: this.selectedChat!.id as string,
                         senderId: this.getSenderId(),
                         receiverId: this.getReceiverId(),
                         createdAt: new Date().toString()
                     };
-                    this.selectedChat.update((chat) => ({...chat, lastMessage: messageResponse.content}));
+                    this.selectedChat = {...this.selectedChat, lastMessage: messageResponse.content};
 
                     this.chatMessages.update((messages) => [...messages, messageResponse]);
 
-                    this.messageContent = "";
+                    this.messageFormControl.setValue("");
                 }
-            })
+            });
         }
     }
 
-    onKeyDown(event: KeyboardEvent) {
+    private sendTypingNotification() {
         if (this.typingTimeout) {
             clearTimeout(this.typingTimeout);
         }
-        // Send WRITING notification
 
-        if (this.selectedChat()) {
+        if (this.selectedChat && this.messageFormControl.value!.length) {
             this.socketClient.send("/app/chat.typing", {}, JSON.stringify({
-                chatId: this.selectedChat().id,
+                chatId: this.selectedChat!.id,
                 senderId: this.keyCloakService.keycloak.tokenParsed?.sub,
                 receiverId: this.getReceiverId(),
                 type: "WRITING"
             }));
         }
 
-        // Set timeout to send STOPPED_WRITING after 2 seconds of no typing
-
         this.typingTimeout = setTimeout(() => {
-            if (this.selectedChat()) {
+            if (this.selectedChat) {
                 this.socketClient.send("/app/chat.typing", {}, JSON.stringify({
-                    chatId: this.selectedChat().id,
+                    chatId: this.selectedChat!.id,
                     senderId: this.keyCloakService.keycloak.tokenParsed?.sub,
                     receiverId: this.getReceiverId(),
                     type: "STOPPED_WRITING"
                 }));
             }
-        }, 6000);
+        }, 3000);
+    }
 
-        // if (event.key === "Enter" && !event.shiftKey) {
-        //     event.preventDefault();
-        //     this.sendMessage();
-        // }
+    public onKeyDown(event: KeyboardEvent) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            this.sendMessage();
+        }
     }
 
     private getSenderId(): string {
-        if (this.selectedChat().senderId === this.keyCloakService.userId) {
-            return this.selectedChat().senderId as string;
+        if (this.selectedChat!.senderId === this.keyCloakService.userId) {
+            return this.selectedChat!.senderId as string;
         }
 
-        return this.selectedChat().receiverId as string;
+        return this.selectedChat!.receiverId as string;
     }
 
     private getReceiverId(): string {
-        if (this.selectedChat().senderId === this.keyCloakService.userId) {
-            return this.selectedChat().receiverId as string;
+        if (this.selectedChat!.senderId === this.keyCloakService.userId) {
+            return this.selectedChat!.receiverId as string;
         }
 
-        return this.selectedChat().senderId as string;
+        return this.selectedChat!.senderId as string;
     }
 
     private initWebSocket() {
         if (this.keyCloakService.keycloak.tokenParsed?.sub) {
-            let ws = new SockJS('http://localhost:8080/ws');
+            let ws = new SockJS(`${ environment.serverUrl }/ws`);
             this.socketClient = Stomp.over(ws);
 
             const subUrl = `/user/${ this.keyCloakService.keycloak.tokenParsed?.sub }/chat`;
@@ -300,7 +278,7 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
     private handleNotification(notification: Notification) {
         if (!notification) return;
 
-        if (this.selectedChat() && this.selectedChat().id === notification.chatId) {
+        if (this.selectedChat && this.selectedChat!.id === notification.chatId) {
             switch (notification.type) {
                 case "MESSAGE":
                 case "IMAGE":
@@ -315,20 +293,11 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
                         media: notification.media
                     };
 
-                    if (notification.type === "IMAGE") {
-                        this.selectedChat.update((chat) => ({
-                                ...chat,
-                                lastMessage: "Attachment",
-                                isTyping: false
-                            }
-                        ));
-                    } else {
-                        this.selectedChat.update((chat) => ({
-                            ...chat,
-                            lastMessage: messageResponse.content,
-                            isTyping: false
-                        }));
-                    }
+                    this.selectedChat = {
+                        ...this.selectedChat,
+                        lastMessage: notification.type === "IMAGE" ? "Attachment" : messageResponse.content,
+                        isTyping: false
+                    };
 
                     this.chatMessages.update((messages) => [...messages, messageResponse]);
                     break;
@@ -340,21 +309,15 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
                     );
                     break;
                 case "WRITING":
-                    this.chats.update(chats => chats.map(chat =>
-                        chat.id === notification.chatId
-                            ? {...chat, isTyping: true}
-                            : chat
-                    ));
-                    break;
                 case "STOPPED_WRITING":
                     this.chats.update(chats => chats.map(chat =>
                         chat.id === notification.chatId
-                            ? {...chat, isTyping: false}
+                            ? {...chat, isTyping: notification.type === "WRITING"}
                             : chat
                     ));
                     break;
             }
-            this.selectedChat.update((chat) => ({...chat, isTyping: notification.type === "WRITING"}));
+            this.selectedChat = {...this.selectedChat, isTyping: notification.type === "WRITING"};
         } else {
             const destChat = this.chats().find(c => c.id === notification.chatId);
             if (destChat && notification.type !== "SEEN") {
@@ -372,6 +335,11 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
                     destChat.lastMessageTime = new Date().toString();
                     destChat.unreadCount! += 1;
                 }
+                this.chats.update((chats) => chats.map(chat =>
+                    chat.id === destChat.id
+                        ? {...destChat}
+                        : chat
+                ));
             } else if (notification.type === "MESSAGE") {
                 const newChat: ChatResponse = {
                     id: notification.chatId,
