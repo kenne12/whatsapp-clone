@@ -1,3 +1,5 @@
+import {CallType} from "./enums/call.enum";
+
 export type CallState = 'idle' | 'calling' | 'receiving' | 'ongoing';
 
 export interface CallData {
@@ -5,5 +7,5 @@ export interface CallData {
     callerName: string;
     receiverId: string;
     chatId: string;
-    type: 'video' | 'audio';
+    type: CallType;
 }

@@ -1,18 +1,18 @@
 import {
-    AfterViewChecked,
-    ChangeDetectorRef,
-    Component,
-    ElementRef,
-    EventEmitter,
-    inject,
-    OnDestroy,
-    OnInit,
-    signal,
-    ViewChild
+  AfterViewChecked,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild
 } from '@angular/core';
 import {ChatListComponent} from "../../components/chat-list/chat-list.component";
 import {KeycloakService} from "../../utils/keycloak/keycloak.service";
-import {AsyncPipe, DatePipe, NgIf} from "@angular/common";
+import {DatePipe, NgIf} from "@angular/common";
 import {PickerComponent} from "@ctrl/ngx-emoji-mart";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {EmojiData} from "@ctrl/ngx-emoji-mart/ngx-emoji";
@@ -35,22 +35,22 @@ import {filter, map} from "rxjs/operators";
 import {CallState} from "../../models/call-state";
 import {OutgoingCallComponent} from "../../components/outgoing-call/outgoing-call.component";
 import {ChatHeaderComponent} from "../../components/chat-header/chat-header.component";
+import {CallType} from "../../models/enums/call.enum";
 
 
 @Component({
     selector: "app-main",
-    imports: [
-        ChatListComponent,
-        DatePipe,
-        PickerComponent,
-        ReactiveFormsModule,
-        VideoCallComponent,
-        IncomingCallComponent,
-        NgIf,
-        AsyncPipe,
-        OutgoingCallComponent,
-        ChatHeaderComponent,
-    ],
+  imports: [
+    ChatListComponent,
+    DatePipe,
+    PickerComponent,
+    ReactiveFormsModule,
+    VideoCallComponent,
+    IncomingCallComponent,
+    NgIf,
+    OutgoingCallComponent,
+    ChatHeaderComponent,
+  ],
     templateUrl: './main.component.html',
     styleUrl: './main.component.scss'
 })
@@ -77,15 +77,9 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     private socketClient: any = null;
     private notificationSubscription: any = null;
-    public callState$ = this.videoCallService.callState$;
-    public currentCall$ = this.videoCallService.currentCall$;
+    public currentCall = toSignal(this.videoCallService.currentCall$);
 
-    public callerName = toSignal(this.currentCall$.pipe(
-        filter(Boolean),
-        map(callData => callData.callerName!)
-    ));
-
-    public callState = toSignal<CallState>(this.callState$.pipe(
+    public callState = toSignal<CallState>(this.videoCallService.callState$.pipe(
         filter(state => state !== null),
         map(state => state)
     ));
@@ -114,7 +108,7 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
 
         this.videoCallService.onCallAccepted.subscribe(({chatId, callerId, answer}) => {
             if (chatId?.length || callerId?.length || answer) {
-                this.socketClient.send('/app/chat.call.answer', {}, JSON.stringify({
+                this.socketClient.send("/app/chat.call.answer", {}, JSON.stringify({
                     chatId: chatId,
                     callerId: callerId,
                     receiverId: this.keyCloakService.userId,
@@ -160,8 +154,8 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
             this.getAllChatMessages(chatResponse.id as string);
             this.setMessagesToSeen();
             this.selectedChat.unreadCount = 0;
-            this.onScrollEventEmitter.emit();
         }
+        this.onScrollEventEmitter.emit();
     }
 
     private getAllChatMessages(chatId: string) {
@@ -475,13 +469,14 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
         }
     }
 
-    public async startVideoCall() {
+    public async startCall(type: CallType) {
         if (!this.selectedChat) return;
 
         try {
             const offer = await this.videoCallService.startCall(
                 this.getReceiverId(),
-                this.selectedChat.id as string
+                this.selectedChat.id as string,
+                type
             );
 
             this.cdr.detectChanges();
@@ -491,7 +486,8 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
                 callerId: this.keyCloakService.userId,
                 callerName: this.keyCloakService.fullName,
                 receiverId: this.getReceiverId(),
-                offer
+                offer,
+                type
             }));
         } catch (error) {
             console.error("Error starting video call:", error);

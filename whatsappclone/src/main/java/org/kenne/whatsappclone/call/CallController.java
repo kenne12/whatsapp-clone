@@ -32,7 +32,7 @@ public class CallController {
                                 .callerName(request.getCallerName())
                                 .receiverId(request.getReceiverId())
                                 .chatId(request.getChatId())
-                                .type("video")
+                                .type(request.getType())
                                 .build())
                         .build()
         );

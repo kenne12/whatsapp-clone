@@ -14,5 +14,5 @@ public class CallData {
     private String callerName;
     private String receiverId;
     private String chatId;
-    private String type;  // "video" or "audio"
+    private CallType type;  // "video" or "audio"
 }

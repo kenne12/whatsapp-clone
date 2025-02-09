@@ -21,7 +21,7 @@
                 <div class="col-9">
                     <div class="d-flex flex-column justify-content-between h-100">
                         <app-chat-header [chat]="selectedChat"
-                                         (onCall)="startVideoCall()"/>
+                                         (onCall)="startCall($event)"/>
 
                         <div #scrollableDiv class="h-100 bg-chat p-3 overflow-x-auto">
                             @for (message of chatMessages(); track message) {
@@ -121,15 +121,14 @@
                 }
                 @case ('receiving') {
                     <app-incoming-call
-                            [callerName]="(currentCall$ | async)!.callerName"
-                            [chatId]="(currentCall$ | async)!.chatId"
-                            [callerId]="(currentCall$ | async)!.callerId"
+                            [callerName]="currentCall()!.callerName"
+                            [chatId]="currentCall()!.chatId"
+                            [callerId]="currentCall()!.callerId"
                     />
                 }
                 @case ('calling') {
                     <app-outgoing-call
-                            [receiverName]="selectedChat?.name!"
-                    />
+                            [receiverName]="selectedChat?.name!"/>
                 }
             }
         </div>

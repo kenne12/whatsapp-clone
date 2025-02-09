@@ -15,4 +15,5 @@ public class CallOfferRequest {
     private String callerName;
     private String receiverId;
     private Object offer;  // RTCSessionDescription
+    private CallType type;
 }

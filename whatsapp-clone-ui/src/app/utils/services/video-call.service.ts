@@ -2,9 +2,10 @@ import {EventEmitter, inject, Injectable} from '@angular/core';
 import {BehaviorSubject} from 'rxjs';
 import {KeycloakService} from "../keycloak/keycloak.service";
 import {CallData, CallState} from "../../models/call-state";
+import {CallType} from "../../models/enums/call.enum";
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: "root"
 })
 export class VideoCallService {
 
@@ -80,7 +81,7 @@ export class VideoCallService {
         }
     }
 
-    private async getMediaStream(): Promise<MediaStream> {
+    private async getMediaStream(callType: CallType): Promise<MediaStream> {
         try {
             console.log("📸 Détection des périphériques...");
             const devices = await navigator.mediaDevices.enumerateDevices();
@@ -92,56 +93,65 @@ export class VideoCallService {
 
             await this.releaseMediaStream();
 
-            let videoDevice: MediaDeviceInfo | undefined;
-            if (navigator.userAgent.includes("Edg/132")) {
-                videoDevice = videoDevices.find(device => device.label.includes("FHD")) || videoDevices[0];
-            } else if (navigator.userAgent.includes("Chrome/132.0.0")) {
-                videoDevice = videoDevices.find(device => device.label.includes("A54")) || videoDevices[0];
-            } else {
-                videoDevice = videoDevices[0];
-            }
-
-            if (!videoDevice) throw new Error("❌ Aucune caméra détectée");
-
-            console.log(`🎥 Utilisation de la caméra : ${ videoDevice.label }`);
-
-            let audioDevice = audioDevices[0];
-
             const constraints: MediaStreamConstraints = {
-                video: {
-                    deviceId: {exact: videoDevice.deviceId},
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true
+                },
+                video: callType === CallType.Video ? {
                     width: {ideal: 1280},
                     height: {ideal: 720},
                     frameRate: {ideal: 30}
-                },
-                audio: audioDevice ? {deviceId: {exact: audioDevice.deviceId}} : true
+                } : false
             };
+
+            if (callType === CallType.Video) {
+                let videoDevice: MediaDeviceInfo | undefined;
+                if (navigator.userAgent.includes("Edg/132")) {
+                    videoDevice = videoDevices.find(device => device.label.includes("FHD")) || videoDevices[0];
+                } else if (navigator.userAgent.includes("Chrome/132.0.0")) {
+                    videoDevice = videoDevices.find(device => device.label.includes("A54")) || videoDevices[0];
+                } else {
+                    videoDevice = videoDevices[0];
+                }
+
+                if (!videoDevice) throw new Error("❌ Aucune caméra détectée");
+                console.log(`🎥 Utilisation de la caméra : ${ videoDevice.label }`);
+
+                if (constraints.video && typeof constraints.video !== 'boolean') {
+                    constraints.video.deviceId = {exact: videoDevice.deviceId};
+                }
+            }
+
+            let audioDevice = audioDevices[0];
+            if (audioDevice && constraints.audio && typeof constraints.audio !== 'boolean') {
+                constraints.audio.deviceId = {exact: audioDevice.deviceId};
+            }
 
             const stream = await navigator.mediaDevices.getUserMedia(constraints);
 
             this.localStream = stream;
-            console.log("✅ Flux média obtenu avec succès !");
+            console.log(`✅ Flux média ${ callType } obtenu avec succès !`);
             return stream;
 
         } catch (error: any) {
-            console.error('❌ Erreur lors de l’obtention du flux média:', error);
+            console.error("❌ Erreur lors de l'obtention du flux média:", error);
 
             if (error.name === "NotReadableError") {
-                alert("⚠️ La caméra est déjà utilisée par une autre application ou un autre onglet !");
+                alert("⚠️ Le périphérique est déjà utilisé par une autre application !");
             } else if (error.name === "NotAllowedError") {
-                alert("⚠️ Accès à la caméra/micro refusé. Vérifiez vos permissions !");
+                alert("⚠️ Accès au périphérique refusé. Vérifiez vos permissions !");
             } else if (error.name === "OverconstrainedError") {
-                alert("⚠️ La caméra sélectionnée n'est pas disponible avec ces paramètres !");
+                alert("⚠️ Le périphérique sélectionné n'est pas disponible avec ces paramètres !");
             }
 
             throw error;
         }
     }
 
-
-    public async startCall(receiverId: string, chatId: string) {
+    public async startCall(receiverId: string, chatId: string, callType: CallType) {
         try {
-            this.localStream = await this.getMediaStream();
+            this.localStream = await this.getMediaStream(callType);
 
             this.localStream.getTracks().forEach(track => {
                 this.peerConnection?.addTrack(track, this.localStream!);
@@ -149,7 +159,7 @@ export class VideoCallService {
 
             const offer = await this.peerConnection?.createOffer({
                 offerToReceiveAudio: true,
-                offerToReceiveVideo: true
+                offerToReceiveVideo: callType === CallType.Video
             });
 
             await this.peerConnection?.setLocalDescription(offer);
@@ -159,7 +169,7 @@ export class VideoCallService {
                 callerName: this.keycloakService.fullName,
                 receiverId,
                 chatId,
-                type: 'video'
+                type: callType
             };
 
             this.currentCall.next(callData);
@@ -179,9 +189,9 @@ export class VideoCallService {
             this.pendingCallData = callData;
 
             this.currentCall.next(callData);
-            this.callState.next('receiving');
+            this.callState.next("receiving");
         } catch (error) {
-            console.error('Error handling incoming call:', error);
+            console.error("Error handling incoming call:", error);
             this.endCall();
             throw error;
         }
@@ -189,7 +199,7 @@ export class VideoCallService {
 
     public async acceptIncomingCall() {
         if (!this.pendingOffer || !this.pendingCallData) {
-            throw new Error('No pending call to accept');
+            throw new Error("No pending call to accept");
         }
 
         try {
@@ -199,7 +209,7 @@ export class VideoCallService {
                 new RTCSessionDescription(this.pendingOffer)
             );
 
-            this.localStream = await this.getMediaStream();
+            this.localStream = await this.getMediaStream(this.pendingCallData.type as CallType);
 
             this.localStream.getTracks().forEach(track => {
                 this.peerConnection?.addTrack(track, this.localStream!);
@@ -208,14 +218,14 @@ export class VideoCallService {
             const answer = await this.peerConnection?.createAnswer();
             await this.peerConnection?.setLocalDescription(answer);
 
-            this.callState.next('ongoing');
+            this.callState.next("ongoing");
 
             this.pendingOffer = undefined;
             this.pendingCallData = undefined;
 
             return answer;
         } catch (error) {
-            console.error('Error accepting call:', error);
+            console.error("Error accepting call:", error);
             this.endCall();
             throw error;
         }
@@ -224,9 +234,9 @@ export class VideoCallService {
     public async handleAnswer(answer: RTCSessionDescriptionInit) {
         try {
             await this.peerConnection?.setRemoteDescription(new RTCSessionDescription(answer));
-            this.callState.next('ongoing');
+            this.callState.next("ongoing");
         } catch (error) {
-            console.error('Error handling answer:', error);
+            console.error("Error handling answer:", error);
             this.endCall();
             throw error;
         }
@@ -238,7 +248,7 @@ export class VideoCallService {
                 await this.peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
             }
         } catch (error) {
-            console.error('Error handling ICE candidate:', error);
+            console.error("Error handling ICE candidate:", error);
         }
     }
 
