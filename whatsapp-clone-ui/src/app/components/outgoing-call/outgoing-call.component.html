@@ -1,0 +1,19 @@
+<div class="position-fixed top-0 end-0 p-4 m-4 bg-white rounded shadow-lg">
+    <div class="d-flex flex-column align-items-center gap-3">
+        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+             style="width: 64px; height: 64px;">
+            {{ getInitials(receiverName() || 'Incoming call') }}
+        </div>
+        <h5 class="mb-0">Calling {{ receiverName() || 'Someone' }}...</h5>
+        <div class="calling-animation">
+            <div class="circle"></div>
+            <div class="circle"></div>
+            <div class="circle"></div>
+        </div>
+        <div class="d-flex gap-3">
+            <button class="btn btn-danger rounded-circle" (click)="cancelCall()">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+    </div>
+</div>

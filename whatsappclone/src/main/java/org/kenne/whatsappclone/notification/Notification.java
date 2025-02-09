@@ -1,6 +1,7 @@
 package org.kenne.whatsappclone.notification;
 
 import lombok.*;
+import org.kenne.whatsappclone.call.CallData;
 import org.kenne.whatsappclone.message.MessageType;
 
 @Getter
@@ -20,4 +21,8 @@ public class Notification {
     private NotificationType type;
     private byte[] media;
     private boolean isTyping;
+    private Object offer;
+    private CallData callData;
+    private Object answer;
+    private Object candidate;
 }

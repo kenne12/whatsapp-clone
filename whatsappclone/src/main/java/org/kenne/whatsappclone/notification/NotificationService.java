@@ -13,7 +13,7 @@ public class NotificationService {
     private final SimpMessagingTemplate messagingTemplate;
 
     public void sendNotification(String userId, Notification notification) {
-        log.info("Sending WS notification to user {} with content {}", userId, notification);
+        log.info("Sending WS notification type {} to user {} from user {}", notification.getType(), userId, notification.getSenderId());
 
         messagingTemplate.convertAndSendToUser(
                 userId,

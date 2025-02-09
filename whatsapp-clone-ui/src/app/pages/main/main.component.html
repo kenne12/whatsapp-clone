@@ -15,35 +15,13 @@
             <div class="col-3 overflow-x-auto">
                 <app-chat-list [chats]="chats()"
                                [selectedChat]="selectedChat"
-                               (chatSelected)="onSelectChat($event)" />
+                               (chatSelected)="onSelectChat($event)"/>
             </div>
             @if (selectedChat && selectedChat.id?.length) {
                 <div class="col-9">
                     <div class="d-flex flex-column justify-content-between h-100">
-                        <div class="gray-bg p-2">
-                            <div class="d-flex gap-2">
-
-                                <div class="user-img">
-                                    <img src="/user.png" alt="user-img">
-                                </div>
-
-                                @if (selectedChat && selectedChat.id?.length) {
-                                    <div class="d-flex flex-column">
-                                        <span>{{ selectedChat.name }}</span>
-                                        <div class="d-flex gap-1 align-items-center">
-                                            @if (selectedChat.recipientOnline) {
-                                                <small class="online-status"></small>
-                                                @if (!selectedChat?.isTyping) {
-                                                    <small>Online</small>
-                                                } @else {
-                                                    <small class="writing-status">is typing...</small>
-                                                }
-                                            }
-                                        </div>
-                                    </div>
-                                }
-                            </div>
-                        </div>
+                        <app-chat-header [chat]="selectedChat"
+                                         (onCall)="startVideoCall()"/>
 
                         <div #scrollableDiv class="h-100 bg-chat p-3 overflow-x-auto">
                             @for (message of chatMessages(); track message) {
@@ -80,7 +58,8 @@
                                                 <span>{{ message.content }}</span>
                                             } @else if (message.media) {
                                                 <img width="200" class="cursor-pointer"
-                                                     src="data:image/jpeg;base64,{{ message.media }}" alt="message-img" />
+                                                     src="data:image/jpeg;base64,{{ message.media }}"
+                                                     alt="message-img"/>
                                             }
                                             <small class="text-black-50"> {{ message.createdAt | date: 'HH:mm' }} </small>
                                         </div>
@@ -112,7 +91,7 @@
                                        [formControl]="messageFormControl"
                                        (keydown)="onKeyDown($event)"
                                        (click)="onClick()"
-                                       aria-label="Search" />
+                                       aria-label="Search"/>
 
                                 @if (messageFormControl.value?.length) {
                                     <i class="fas fa-paper-plane cursor-pointer" (click)="sendMessage()"></i>
@@ -132,4 +111,29 @@
             }
         </div>
     </div>
+
+    <ng-container *ngIf="callState() as state">
+        <div class="call-container"
+             [class.hidden]="state !== 'ongoing' && state !== 'receiving' && state !== 'calling'">
+            @switch (state) {
+                @case ('ongoing') {
+                    <app-video-call/>
+                }
+                @case ('receiving') {
+                    <app-incoming-call
+                            [callerName]="(currentCall$ | async)!.callerName"
+                            [chatId]="(currentCall$ | async)!.chatId"
+                            [callerId]="(currentCall$ | async)!.callerId"
+                    />
+                }
+                @case ('calling') {
+                    <app-outgoing-call
+                            [receiverName]="selectedChat?.name!"
+                    />
+                }
+            }
+        </div>
+    </ng-container>
+
 </div>
+

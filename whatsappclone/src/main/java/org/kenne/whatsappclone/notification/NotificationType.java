@@ -7,5 +7,9 @@ public enum NotificationType {
     AUDIO,
     VIDEO,
     WRITING,
-    STOPPED_WRITING
+    STOPPED_WRITING,
+    CALL_OFFER,
+    CALL_ANSWER,
+    CALL_ICE_CANDIDATE,
+    CALL_END
 }

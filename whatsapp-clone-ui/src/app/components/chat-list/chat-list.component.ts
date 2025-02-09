@@ -1,9 +1,10 @@
 import {Component, inject, input, InputSignal, output, signal} from '@angular/core';
-import {ChatResponse} from "../../services/models/chat-response";
 import {DatePipe} from "@angular/common";
-import {UserResponse} from "../../services/models/user-response";
-import {ChatService, UserService} from "../../services/services";
 import {KeycloakService} from "../../utils/keycloak/keycloak.service";
+import {ChatService, UserService} from "../../services/services";
+import {ChatResponse} from "../../services/models/chat-response";
+import {UserResponse} from "../../services/models/user-response";
+
 
 @Component({
     selector: 'app-chat-list',
