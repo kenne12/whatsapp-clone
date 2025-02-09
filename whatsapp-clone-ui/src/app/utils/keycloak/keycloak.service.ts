@@ -1,6 +1,6 @@
-import {Injectable} from '@angular/core';
+import { Injectable } from '@angular/core';
 import Keycloak from "keycloak-js";
-import {environment} from "../../../environments/environment";
+import { environment } from "../../../environments/environment";
 
 @Injectable({
     providedIn: 'root'
@@ -24,7 +24,7 @@ export class KeycloakService {
     }
 
     async init(): Promise<void> {
-        const authenticated = await this.keycloak.init({
+        await this.keycloak.init({
             onLoad: 'login-required',
         });
     }

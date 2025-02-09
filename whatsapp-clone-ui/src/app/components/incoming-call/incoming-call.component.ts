@@ -1,5 +1,5 @@
-import {Component, inject, input} from '@angular/core';
-import {VideoCallService} from "../../utils/services/video-call.service";
+import { Component, inject, input } from '@angular/core';
+import { VideoCallService } from "../../utils/services/video-call.service";
 
 @Component({
     selector: 'app-incoming-call',

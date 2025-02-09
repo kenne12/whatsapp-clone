@@ -1,8 +1,8 @@
-import {EventEmitter, inject, Injectable} from '@angular/core';
-import {BehaviorSubject} from 'rxjs';
-import {KeycloakService} from "../keycloak/keycloak.service";
-import {CallData, CallState} from "../../models/call-state";
-import {CallType} from "../../models/enums/call.enum";
+import { EventEmitter, inject, Injectable } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import { KeycloakService } from "../keycloak/keycloak.service";
+import { CallData, CallState } from "../../models/call-state";
+import { CallType } from "../../models/enums/call.enum";
 
 @Injectable({
     providedIn: "root"
@@ -47,12 +47,12 @@ export class VideoCallService {
 
         this.peerConnection = new RTCPeerConnection({
             iceServers: [
-                {urls: 'stun:stun.l.google.com:19302'},
-                {urls: 'stun:stun1.l.google.com:19302'}
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
             ]
         });
 
-        this.peerConnection.ontrack = ({streams: [stream]}) => {
+        this.peerConnection.ontrack = ({ streams: [stream] }) => {
             stream.getTracks().forEach(track => {
                 this.remoteStream.addTrack(track);
             });
@@ -99,9 +99,9 @@ export class VideoCallService {
                     noiseSuppression: true
                 },
                 video: callType === CallType.Video ? {
-                    width: {ideal: 1280},
-                    height: {ideal: 720},
-                    frameRate: {ideal: 30}
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                    frameRate: { ideal: 30 }
                 } : false
             };
 
@@ -119,13 +119,13 @@ export class VideoCallService {
                 console.log(`🎥 Utilisation de la caméra : ${ videoDevice.label }`);
 
                 if (constraints.video && typeof constraints.video !== 'boolean') {
-                    constraints.video.deviceId = {exact: videoDevice.deviceId};
+                    constraints.video.deviceId = { exact: videoDevice.deviceId };
                 }
             }
 
-            let audioDevice = audioDevices[0];
+            const audioDevice = audioDevices[0];
             if (audioDevice && constraints.audio && typeof constraints.audio !== 'boolean') {
-                constraints.audio.deviceId = {exact: audioDevice.deviceId};
+                constraints.audio.deviceId = { exact: audioDevice.deviceId };
             }
 
             const stream = await navigator.mediaDevices.getUserMedia(constraints);

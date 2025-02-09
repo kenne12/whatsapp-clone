@@ -1,12 +1,11 @@
-import {AfterViewInit, Component, ElementRef, inject, OnDestroy, ViewChild} from '@angular/core';
-import {VideoCallService} from "../../utils/services/video-call.service";
+import { AfterViewInit, Component, ElementRef, inject, OnDestroy, ViewChild } from '@angular/core';
+import { VideoCallService } from "../../utils/services/video-call.service";
 
 @Component({
     selector: 'app-video-call',
     standalone: true,
     templateUrl: './video-call.component.html',
     imports: [],
-
 })
 export class VideoCallComponent implements OnDestroy, AfterViewInit {
 

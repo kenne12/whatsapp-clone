@@ -1,9 +1,9 @@
-import {Component, inject, input, InputSignal, output, signal} from '@angular/core';
-import {DatePipe} from "@angular/common";
-import {KeycloakService} from "../../utils/keycloak/keycloak.service";
-import {ChatService, UserService} from "../../services/services";
-import {ChatResponse} from "../../services/models/chat-response";
-import {UserResponse} from "../../services/models/user-response";
+import { Component, inject, input, InputSignal, output, signal } from '@angular/core';
+import { DatePipe } from "@angular/common";
+import { KeycloakService } from "../../utils/keycloak/keycloak.service";
+import { ChatService, UserService } from "../../services/services";
+import { ChatResponse } from "../../services/models/chat-response";
+import { UserResponse } from "../../services/models/user-response";
 
 
 @Component({
@@ -17,11 +17,15 @@ import {UserResponse} from "../../services/models/user-response";
 export class ChatListComponent {
 
     private userService = inject(UserService);
+
     private chatService = inject(ChatService);
+
     private keyCloakService = inject(KeycloakService);
 
     public chats: InputSignal<ChatResponse[]> = input<ChatResponse[]>([]);
+
     public contacts = signal<UserResponse[]>([]);
+
     public selectedChat = input<ChatResponse | undefined>();
 
     public searchNewContact = signal(false);

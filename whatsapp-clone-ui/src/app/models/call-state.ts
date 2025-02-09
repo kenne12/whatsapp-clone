@@ -1,4 +1,4 @@
-import {CallType} from "./enums/call.enum";
+import { CallType } from "./enums/call.enum";
 
 export type CallState = 'idle' | 'calling' | 'receiving' | 'ongoing';
 

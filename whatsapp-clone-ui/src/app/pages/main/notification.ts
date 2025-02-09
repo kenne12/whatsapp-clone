@@ -1,4 +1,4 @@
-import {CallData} from "../../models/call-state";
+import { CallData } from "../../models/call-state";
 
 export interface Notification {
     chatId?: string;

@@ -1,6 +1,6 @@
-import {HttpHeaders, HttpInterceptorFn} from '@angular/common/http';
-import {inject} from "@angular/core";
-import {KeycloakService} from "../keycloak/keycloak.service";
+import { HttpHeaders, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from "@angular/core";
+import { KeycloakService } from "../keycloak/keycloak.service";
 
 export const keycloakHttpInterceptor: HttpInterceptorFn = (req, next) => {
     const keycloakService = inject(KeycloakService);

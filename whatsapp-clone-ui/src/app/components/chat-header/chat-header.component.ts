@@ -1,6 +1,6 @@
-import {Component, input, output} from '@angular/core';
-import {ChatResponse} from "../../services/models/chat-response";
-import {CallType} from "../../models/enums/call.enum";
+import { Component, input, output } from '@angular/core';
+import { ChatResponse } from "../../services/models/chat-response";
+import { CallType } from "../../models/enums/call.enum";
 
 @Component({
     selector: 'app-chat-header',
