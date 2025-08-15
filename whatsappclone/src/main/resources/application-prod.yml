@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: whatsappclone-app
+  datasource:
+    url: jdbc:postgresql://localhost:5437/whatsapp_clone
+    username: username
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9090/realms/whatsapp-clone
+  servlet:
+    multipart:
+      max-file-size: 50MB
+
+springdoc:
+  default-produces-media-type: application/json
+
+application:
+  file:
+    upload:
+      user-output-path: ./uploads/user-profile
+      chat-files-output-path: ./uploads/chat-files
+
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:X4vvNy1KwDS57T4HL8gT}
+  secret-key: ${MINIO_SECRET_KEY:NXkgo4dbKBGHnI6Ban7FA4VBLJNjwUskAH3HefKg}
+  bucket:
+    user-profile: ${MINIO_BUCKET:user-profile}
+    chat-files: ${MINIO_BUCKET:chat-files}

@@ -1,11 +1,12 @@
 package org.kenne.whatsappclone.message;
 
 import jakarta.persistence.EntityNotFoundException;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.kenne.whatsappclone.chat.Chat;
 import org.kenne.whatsappclone.chat.ChatRepository;
-import org.kenne.whatsappclone.file.FileService;
-import org.kenne.whatsappclone.file.FileUtils;
+import org.kenne.whatsappclone.file.FileStorageService;
+import org.kenne.whatsappclone.file.FileType;
 import org.kenne.whatsappclone.notification.Notification;
 import org.kenne.whatsappclone.notification.NotificationService;
 import org.kenne.whatsappclone.notification.NotificationType;
@@ -26,7 +27,7 @@ public class MessageService {
 
     private final MessageMapper mapper;
 
-    private final FileService fileService;
+    private final FileStorageService fileStorageService;
 
     private final NotificationService notificationService;
 
@@ -60,7 +61,7 @@ public class MessageService {
         notificationService.sendNotification(request.getReceiverId(), notification);
     }
 
-    public List<MessageResponse> findChatMessages(String chatId) {
+    public List<MessageResponse> findChatMessages(@NonNull String chatId) {
         return messageRepository.findMessagesByChatId(chatId)
                 .stream()
                 .map(mapper::toMessageResponse)
@@ -70,7 +71,7 @@ public class MessageService {
     @Transactional
     public void setMessagesToSeenByChat(String chatId, Authentication authentication) {
         Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Chat with id %s not found", chatId)));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Chat with id '%s' not found.", chatId)));
 
         final String recipientId = getRecipientId(chat, authentication);
 
@@ -93,7 +94,7 @@ public class MessageService {
         final String senderId = getSenderId(chat, authentication);
         final String recipientId = getRecipientId(chat, authentication);
 
-        final String filePath = fileService.saveFile(file, senderId);
+        final String filePath = fileStorageService.saveFile(file, senderId, FileType.MESSAGE_IMAGE);
 
         Message message = Message.builder()
                 .chat(chat)
@@ -113,7 +114,7 @@ public class MessageService {
                 .receiverId(recipientId)
                 .messageType(MessageType.IMAGE)
                 .chatName(chat.getTargetChatName(senderId))
-                .media(FileUtils.readFileFromLocation(filePath))
+                .media(fileStorageService.getFileContent(filePath, FileType.MESSAGE_IMAGE))
                 .isTyping(false)
                 .build();
 

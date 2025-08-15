@@ -10,12 +10,20 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class ChatResponse {
+
     private String id;
+
     private String name;
+
     private long unreadCount;
+
     private String lastMessage;
+
     private LocalDateTime lastMessageTime;
+
     private String senderId;
+
     private String receiverId;
+
     private boolean isRecipientOnline;
 }

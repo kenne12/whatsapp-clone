@@ -32,3 +32,10 @@ application:
   file:
     upload:
       media-output-path: ./uploads
+
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:X4vvNy1KwDS57T4HL8gT}
+  secret-key: ${MINIO_SECRET_KEY:NXkgo4dbKBGHnI6Ban7FA4VBLJNjwUskAH3HefKg}
+  bucket:
+    name: ${MINIO_BUCKET:chat-files}

@@ -19,6 +19,7 @@ public class CallController {
     @MessageMapping("/chat.call.offer")
     public void handleCallOffer(CallOfferRequest request) {
         log.info("Call offer received: from {} to {} chat-id {}", request.getCallerId(), request.getReceiverId(), request.getChatId());
+
         notificationService.sendNotification(
                 request.getReceiverId(),
                 Notification.builder()
@@ -41,6 +42,7 @@ public class CallController {
     @MessageMapping("/chat.call.answer")
     public void handleCallAnswer(CallAnswerRequest request) {
         log.info("Call answer received: from {} to {} chat-id {}", request.getReceiverId(), request.getCallerId(), request.getChatId());
+
         notificationService.sendNotification(
                 request.getCallerId(),
                 Notification.builder()
@@ -56,6 +58,7 @@ public class CallController {
     @MessageMapping("/chat.call.ice-candidate")
     public void handleIceCandidate(IceCandidateRequest request) {
         log.info("ICE candidate received: from {} to {} chat-id {}", request.getSenderId(), request.getReceiverId(), request.getChatId());
+
         notificationService.sendNotification(
                 request.getReceiverId(),
                 Notification.builder()
@@ -71,6 +74,7 @@ public class CallController {
     @MessageMapping("/chat.call.end")
     public void handleCallEnd(CallEndRequest request) {
         log.info("Call end received: from {} to {} chat-id {}", request.getSenderId(), request.getReceiverId(), request.getChatId());
+
         notificationService.sendNotification(
                 request.getReceiverId(),
                 Notification.builder()

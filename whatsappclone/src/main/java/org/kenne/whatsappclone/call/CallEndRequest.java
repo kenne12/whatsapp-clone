@@ -10,7 +10,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CallEndRequest {
+
     private String chatId;
+
     private String senderId;
+
     private String receiverId;
 }

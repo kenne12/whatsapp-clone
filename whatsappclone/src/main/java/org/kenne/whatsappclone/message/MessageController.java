@@ -31,7 +31,8 @@ public class MessageController {
             @RequestParam(name = "chat-id") String chatId,
             @Parameter(description = "The file to upload")
             @RequestParam("file") MultipartFile file,
-            Authentication authentication) {
+            Authentication authentication
+    ) {
         messageService.uploadMediaMessage(chatId, file, authentication);
     }
 
@@ -39,7 +40,8 @@ public class MessageController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void setMessagesToSeenByChat(
             @RequestParam(name = "chat-id") String chatId,
-            Authentication authentication) {
+            Authentication authentication
+    ) {
         messageService.setMessagesToSeenByChat(chatId, authentication);
     }
 

@@ -9,9 +9,6 @@ export class KeycloakService {
 
     private _keycloak: Keycloak | undefined;
 
-    constructor() {
-    }
-
     public get keycloak(): Keycloak {
         if (!this._keycloak) {
             this._keycloak = new Keycloak({

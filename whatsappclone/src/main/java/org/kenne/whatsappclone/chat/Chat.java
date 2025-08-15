@@ -1,16 +1,32 @@
 package org.kenne.whatsappclone.chat;
 
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.kenne.whatsappclone.common.BaseAuditingEntity;
 import org.kenne.whatsappclone.message.Message;
 import org.kenne.whatsappclone.message.MessageState;
 import org.kenne.whatsappclone.message.MessageType;
 import org.kenne.whatsappclone.user.User;
+import org.springframework.lang.Nullable;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 
 @Getter
 @Setter
@@ -49,17 +65,19 @@ public class Chat extends BaseAuditingEntity {
     @Transient
     public String getChatName(String senderId) {
         if (recipient.getId().equals(senderId)) {
-            return sender.getFirstName() + " " + sender.getLastName();
+            return String.format("%s %s", sender.getFirstName(), sender.getLastName());
         }
-        return recipient.getFirstName() + " " + recipient.getLastName();
+
+        return String.format("%s %s", recipient.getFirstName(), recipient.getLastName());
     }
 
     @Transient
     public String getTargetChatName(String senderId) {
         if (sender.getId().equals(senderId)) {
-            return sender.getFirstName() + " " + sender.getLastName();
+            return String.format("%s %s", sender.getFirstName(), sender.getLastName());
         }
-        return recipient.getFirstName() + " " + recipient.getLastName();
+
+        return String.format("%s %s", recipient.getFirstName(), recipient.getLastName());
     }
 
     @Transient
@@ -71,21 +89,24 @@ public class Chat extends BaseAuditingEntity {
     }
 
     @Transient
-    public String getLastMessage() {
-        if (Objects.nonNull(messages) && !messages.isEmpty()) {
-            if (messages.getFirst().getType() != MessageType.TEXT) {
-                return "Attachment";
-            }
-            return messages.getFirst().getContent();
+    public @Nullable String getLastMessage() {
+        if (CollectionUtils.isEmpty(messages)) {
+            return null;
         }
-        return null;
+
+        if (messages.getFirst().getType() != MessageType.TEXT) {
+            return "Attachment";
+        }
+
+        return messages.getFirst().getContent();
     }
 
     @Transient
-    public LocalDateTime getLastMessageDate() {
-        if (Objects.nonNull(messages) && !messages.isEmpty()) {
-            return messages.getFirst().getCreatedAt();
+    public @Nullable LocalDateTime getLastMessageDate() {
+        if (CollectionUtils.isEmpty(messages)) {
+            return null;
         }
-        return null;
+
+        return messages.getFirst().getCreatedAt();
     }
 }

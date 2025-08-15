@@ -17,7 +17,7 @@ public class UserSynchronizer {
     private final UserMapper userMapper;
 
     public void synchronizeUserWithIdp(@NonNull Jwt token) {
-//        log.info("Synchronizing user with idp");
+        log.debug("Synchronizing user with idp");
         getUserEmail(token).ifPresent(userEmail -> {
             //Optional<User> optUser = userRepository.findByEmail(userEmail);
             User user = userMapper.fromTokenAttributes(token.getClaims());

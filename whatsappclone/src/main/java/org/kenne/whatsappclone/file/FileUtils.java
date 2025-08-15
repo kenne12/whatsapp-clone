@@ -3,29 +3,22 @@ package org.kenne.whatsappclone.file;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 @Slf4j
 public class FileUtils {
 
     private FileUtils() {
     }
 
-    public static byte[] readFileFromLocation(String filePath) {
-        if (StringUtils.isBlank(filePath)) {
-            return new byte[0];
+    public static String getFileExtension(String fileName) {
+        if (StringUtils.isBlank(fileName)) {
+            return "";
         }
 
-        try {
-            Path file = new File(filePath).toPath();
-            return Files.readAllBytes(file);
-        } catch (IOException e) {
-            log.error("No file found at {}", filePath);
+        int lastIndexOfDot = fileName.lastIndexOf('.');
+        if (lastIndexOfDot == -1) {
+            return "";
         }
 
-        return new byte[0];
+        return fileName.substring(lastIndexOfDot + 1).toLowerCase();
     }
 }

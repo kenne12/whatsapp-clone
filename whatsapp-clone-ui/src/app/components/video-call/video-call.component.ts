@@ -38,6 +38,7 @@ export class VideoCallComponent implements OnDestroy, AfterViewInit {
 
     public toggleVideo() {
         const videoTrack = this.videoCallService.getLocalStream()?.getVideoTracks()[0];
+
         if (videoTrack) {
             videoTrack.enabled = !videoTrack.enabled;
             this.isVideoEnabled = videoTrack.enabled;
@@ -46,6 +47,7 @@ export class VideoCallComponent implements OnDestroy, AfterViewInit {
 
     public toggleAudio() {
         const audioTrack = this.videoCallService.getLocalStream()?.getAudioTracks()[0];
+
         if (audioTrack) {
             audioTrack.enabled = !audioTrack.enabled;
             this.isAudioEnabled = audioTrack.enabled;

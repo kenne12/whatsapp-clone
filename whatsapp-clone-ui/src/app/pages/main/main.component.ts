@@ -476,8 +476,8 @@ export class MainComponent implements OnInit, OnDestroy, AfterViewChecked {
       try {
           const offer = await this.videoCallService.startCall(
               this.getReceiverId(),
-        this.selectedChat.id as string,
-        type
+              this.selectedChat.id as string,
+              type
           );
 
           this.cdr.detectChanges();

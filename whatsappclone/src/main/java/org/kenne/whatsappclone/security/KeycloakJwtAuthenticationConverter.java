@@ -1,6 +1,6 @@
 package org.kenne.whatsappclone.security;
 
-import org.springframework.context.annotation.Bean;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
@@ -16,7 +16,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class KeycloakJwtAuthenticationConverter implements org.springframework.core.convert.converter.Converter<Jwt, AbstractAuthenticationToken> {
+public class KeycloakJwtAuthenticationConverter implements Converter<Jwt, AbstractAuthenticationToken> {
+
     @Override
     public AbstractAuthenticationToken convert(@NonNull Jwt source) {
         return new JwtAuthenticationToken(
@@ -28,11 +29,13 @@ public class KeycloakJwtAuthenticationConverter implements org.springframework.c
         );
     }
 
+    @SuppressWarnings("unchecked")
     private Collection<? extends GrantedAuthority> extractResourceRoles(Jwt jwt) {
         var resourceAccess = new HashMap<>(jwt.getClaim("resource_access"));
         var eternal = (Map<String, List<String>>) resourceAccess.get("account");
 
         var roles = eternal.get("roles");
+
         return roles.stream()
                 .map(role -> "role_" + role.replace("-", "_"))
                 .map(SimpleGrantedAuthority::new)

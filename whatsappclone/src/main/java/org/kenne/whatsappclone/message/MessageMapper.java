@@ -1,11 +1,18 @@
 package org.kenne.whatsappclone.message;
 
-import org.kenne.whatsappclone.file.FileUtils;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import org.kenne.whatsappclone.file.FileStorageService;
+import org.kenne.whatsappclone.file.FileType;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class MessageMapper {
-    public MessageResponse toMessageResponse(Message message) {
+
+    private final FileStorageService fileStorageService;
+
+    public @NonNull MessageResponse toMessageResponse(@NonNull Message message) {
         return MessageResponse.builder()
                 .id(message.getId())
                 .content(message.getContent())
@@ -15,7 +22,7 @@ public class MessageMapper {
                 .senderId(message.getSenderId())
                 .receiverId(message.getReceiverId())
                 .createdAt(message.getCreatedAt())
-                .media(FileUtils.readFileFromLocation(message.getMediaFilePath()))
+                .media(fileStorageService.getFileContent(message.getMediaFilePath(), FileType.MESSAGE_IMAGE))
                 .build();
     }
 }

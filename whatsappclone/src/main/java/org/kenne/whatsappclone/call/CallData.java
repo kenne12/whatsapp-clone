@@ -10,9 +10,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CallData {
+
     private String callerId;
+
     private String callerName;
+
     private String receiverId;
+
     private String chatId;
+
     private CallType type;  // "video" or "audio"
 }
