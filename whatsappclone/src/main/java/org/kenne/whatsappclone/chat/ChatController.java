@@ -2,6 +2,7 @@ package org.kenne.whatsappclone.chat;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.kenne.whatsappclone.chat.dto.ChatResponse;
 import org.kenne.whatsappclone.common.StringResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,7 +14,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/chats")
 @RequiredArgsConstructor
-@Tag(name = "Chat")
+@Tag(name = "Chats", description = "Chats API")
 public class ChatController {
 
     private final ChatService chatService;

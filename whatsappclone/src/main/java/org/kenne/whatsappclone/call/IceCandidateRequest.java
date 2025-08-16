@@ -10,8 +10,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class IceCandidateRequest {
+
     private String chatId;
+
     private String senderId;
+
     private String receiverId;
+
     private Object candidate;  // RTCIceCandidate
 }

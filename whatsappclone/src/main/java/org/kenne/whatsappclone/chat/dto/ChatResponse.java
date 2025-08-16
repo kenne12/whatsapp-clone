@@ -1,4 +1,4 @@
-package org.kenne.whatsappclone.chat;
+package org.kenne.whatsappclone.chat.dto;
 
 import lombok.*;
 

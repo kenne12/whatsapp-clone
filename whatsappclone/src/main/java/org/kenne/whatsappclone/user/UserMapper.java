@@ -1,5 +1,6 @@
 package org.kenne.whatsappclone.user;
 
+import org.kenne.whatsappclone.user.response.UserResponse;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

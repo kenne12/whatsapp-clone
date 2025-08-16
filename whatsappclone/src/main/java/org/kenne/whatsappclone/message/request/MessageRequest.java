@@ -1,6 +1,11 @@
-package org.kenne.whatsappclone.message;
+package org.kenne.whatsappclone.message.request;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.kenne.whatsappclone.message.MessageType;
 
 @Getter
 @Setter

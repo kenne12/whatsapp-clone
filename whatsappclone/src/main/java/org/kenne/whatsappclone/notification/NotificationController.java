@@ -16,6 +16,7 @@ public class NotificationController {
     @MessageMapping("/chat.typing")
     public void typing(TypingNotification notification) {
         log.info("Typing notification received from {} to {}", notification.senderId(), notification.receiverId());
+
         notificationService.sendNotification(
                 notification.receiverId(),
                 Notification.builder()

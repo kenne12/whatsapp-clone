@@ -1,6 +1,7 @@
 package org.kenne.whatsappclone.message;
 
 import org.kenne.whatsappclone.file.FileUtils;
+import org.kenne.whatsappclone.message.response.MessageResponse;
 import org.springframework.stereotype.Service;
 
 @Service

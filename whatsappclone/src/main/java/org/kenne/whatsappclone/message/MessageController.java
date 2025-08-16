@@ -3,6 +3,8 @@ package org.kenne.whatsappclone.message;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.kenne.whatsappclone.message.request.MessageRequest;
+import org.kenne.whatsappclone.message.response.MessageResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -14,7 +16,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/messages")
 @RequiredArgsConstructor
-@Tag(name = "Message")
+@Tag(name = "Messages", description = "Messages API")
 public class MessageController {
 
     private final MessageService messageService;
@@ -31,7 +33,8 @@ public class MessageController {
             @RequestParam(name = "chat-id") String chatId,
             @Parameter(description = "The file to upload")
             @RequestParam("file") MultipartFile file,
-            Authentication authentication) {
+            Authentication authentication
+    ) {
         messageService.uploadMediaMessage(chatId, file, authentication);
     }
 
@@ -39,7 +42,8 @@ public class MessageController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void setMessagesToSeenByChat(
             @RequestParam(name = "chat-id") String chatId,
-            Authentication authentication) {
+            Authentication authentication
+    ) {
         messageService.setMessagesToSeenByChat(chatId, authentication);
     }
 

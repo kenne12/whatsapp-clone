@@ -1,4 +1,4 @@
-package org.kenne.whatsappclone.user;
+package org.kenne.whatsappclone.user.response;
 
 import lombok.*;
 

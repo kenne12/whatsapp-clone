@@ -10,8 +10,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CallAnswerRequest {
+
     private String chatId;
+
     private String callerId;
+
     private String receiverId;
+
     private Object answer;  // RTCSessionDescription
 }
