@@ -88,7 +88,7 @@ public class MessageService {
 
     public void uploadMediaMessage(String chatId, MultipartFile file, Authentication authentication) {
         Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Chat with id %s not found", chatId)));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Chat with id '%s' not found", chatId)));
 
         final String senderId = getSenderId(chat, authentication);
         final String recipientId = getRecipientId(chat, authentication);
